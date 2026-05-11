@@ -4,6 +4,19 @@ High-performance desktop application and command-line tool for 360° video and i
 
 > **v2.5.0** - Premium UI/UX overhaul with adaptive preview resolution, glassmorphism theme, and **native 360° image support**.
 
+## Fork Notice
+
+This project is a modified fork of 360Extractor by Nicolas Diolez:
+https://github.com/nicolasdiolez/360Extractor
+
+This fork adds a SAM3-based masking/removal pipeline for sky, trees,
+and selected objects.
+
+The original project is licensed under AGPL-3.0.
+This modified version is also distributed under AGPL-3.0.
+
+SAM3 is distributed under Meta's SAM License.
+
 ## Key Features
 
 - **360° to Rectilinear:** Reproject equirectangular video and images to pinhole views with configurable FOV and overlap.
@@ -51,11 +64,18 @@ For detailed information on configuration and usage, please refer to:
 
 **Nicolas Diolez**
 
+Modified fork maintained by **artF412**.
+
 ## License
 
 This project is licensed under the **GNU Affero General Public License v3.0 (AGPL-3.0)**.
 Required by usage of YOLO26 (Ultralytics). See [LICENSE](LICENSE) for details.
 
+SAM3 is distributed separately under Meta's SAM License. Review the SAM3
+license terms before downloading, redistributing, or modifying SAM3 materials.
+
 ## Credits
 
-Special thanks to **Ultralytics** (YOLO26), **The Qt Company** (PySide6), and **OpenCV**.
+Original project: **Nicolas Diolez** - https://github.com/nicolasdiolez/360Extractor
+
+Special thanks to **Ultralytics** (YOLO26), **Meta** (SAM3), **The Qt Company** (PySide6), and **OpenCV**.
