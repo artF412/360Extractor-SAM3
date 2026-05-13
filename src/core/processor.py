@@ -32,11 +32,21 @@ class ProcessingWorker(QObject):
         # Initialize AI Service if needed
         self.ai_service = None
         needs_ai = any(job.settings.get('ai_mode', 'None') != 'None' for job in self.jobs)
-        
+
         if needs_ai:
              # Initialize YOLO model
              # Note: Using 'yolo26n-seg.pt' (nano) for maximum performance (NMS-free).
              self.ai_service = AIService('yolo26n-seg.pt')
+
+        self.sky_service = None
+        needs_sky = any(job.settings.get('sky_masking_enabled', False) for job in self.jobs)
+        needs_veg = any(job.settings.get('vegetation_masking_enabled', False) for job in self.jobs)
+        if needs_sky or needs_veg:
+            from core.sky_segmentation import SkySegmentationService
+            self.sky_service = SkySegmentationService(
+                mask_sky=needs_sky,
+                mask_vegetation=needs_veg
+            )
 
         self.motion_detector = MotionDetector()
         self.io_pool = concurrent.futures.ThreadPoolExecutor(max_workers=4)
@@ -97,13 +107,13 @@ class ProcessingWorker(QObject):
 
         # Determine Output Format & Params
         fmt = job.output_format.lower()
-        if fmt not in ['jpg', 'png', 'tiff']:
+        if fmt not in ['jpg', 'png', 'tiff', 'exr']:
             fmt = 'jpg'
-        
+
         ext = f".{fmt}"
         if fmt == 'tiff':
             ext = '.tif'
-        
+
         save_params = []
         if fmt == 'jpg':
             quality = job.settings.get('quality', 95)
@@ -111,7 +121,8 @@ class ProcessingWorker(QObject):
         elif fmt == 'png':
             save_params = [cv2.IMWRITE_PNG_COMPRESSION, 3]
         elif fmt == 'tiff':
-            save_params = [cv2.IMWRITE_TIFF_COMPRESSION, 1] # 1 = NONE
+            save_params = [cv2.IMWRITE_TIFF_COMPRESSION, 1]  # 1 = NONE
+        # exr: handled in FileManager.save_image (float32 conversion)
 
         is_image = file_path.lower().endswith(('.jpg', '.jpeg', '.png', '.tiff', '.tif'))
         
@@ -150,6 +161,9 @@ class ProcessingWorker(QObject):
         pitch_offset = job.settings.get('pitch_offset', 0)
         layout_mode = job.settings.get('layout_mode', 'adaptive')
         
+        sky_masking_enabled = job.settings.get('sky_masking_enabled', False)
+        vegetation_masking_enabled = job.settings.get('vegetation_masking_enabled', False)
+
         # AI Mode per job
         ai_mode_ui = job.settings.get('ai_mode', 'None')
         ai_mode_internal = 'none'
@@ -360,6 +374,22 @@ class ProcessingWorker(QObject):
                     else:
                         ai_results = [(img, None) for img in batch_images]
 
+                # 4b. Sky Masking (Segformer-b5)
+                if (sky_masking_enabled or vegetation_masking_enabled) and self.sky_service and ai_results:
+                    non_skipped = [(i, img) for i, (img, _) in enumerate(ai_results) if img is not None]
+                    if non_skipped:
+                        indices, imgs = zip(*non_skipped)
+                        sky_masks = self.sky_service.process_batch(list(imgs))
+                        merged = list(ai_results)
+                        for idx, sky_mask in zip(indices, sky_masks):
+                            img, yolo_mask = merged[idx]
+                            if isinstance(yolo_mask, np.ndarray):
+                                combined = cv2.bitwise_and(yolo_mask, sky_mask)
+                            else:
+                                combined = sky_mask
+                            merged[idx] = (img, combined)
+                        ai_results = merged
+
                 # 5. Save (Multi-threaded I/O)
                 futures = []
                 naming_mode = job.settings.get('naming_mode', 'realityscan')
@@ -426,6 +456,11 @@ class ProcessingWorker(QObject):
             
         if cap:
             cap.release()
+
+        elapsed = time.time() - job_start_time
+        elapsed_min = int(elapsed // 60)
+        elapsed_sec = int(elapsed % 60)
+        logger.info(f"✅ Finished {filename} — Total time: {elapsed_min}m {elapsed_sec}s")
 
         if skipped_blur_count > 0:
             logger.info(f"Total blurry views skipped for {filename}: {skipped_blur_count}")

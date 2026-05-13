@@ -26,10 +26,12 @@ def parse_arguments():
     parser.add_argument("--input", "-i", type=str, help="Path to input video file or directory (CLI mode)")
     parser.add_argument("--output", "-o", type=str, help="Path to output directory (CLI mode)")
     parser.add_argument("--interval", type=float, help="Extraction interval in seconds (default: 1.0)")
-    parser.add_argument("--format", type=str, choices=['jpg', 'png'], help="Output image format (default: jpg)")
+    parser.add_argument("--format", type=str, choices=['jpg', 'png', 'tiff', 'exr'], help="Output image format (default: jpg)")
     parser.add_argument("--ai", action="store_true", help="Enable AI masking (Legacy alias for --ai-mask)")
     parser.add_argument("--ai-mask", action="store_true", help="Enable AI masking (Generate Mask)")
     parser.add_argument("--ai-skip", action="store_true", help="Enable AI frame skipping (Skip Frame)")
+    parser.add_argument("--sky-mask", action="store_true", help="Enable Segformer-b5 sky masking")
+    parser.add_argument("--vegetation-mask", action="store_true", help="Enable Segformer-b5 vegetation/tree masking")
     parser.add_argument("--camera-count", type=int, help="Number of virtual cameras (default: 6)")
     parser.add_argument("--quality", type=int, help="JPEG quality (1-100, default: 95)")
     parser.add_argument("--active-cameras", type=str, help="Comma-separated list of active camera indices (e.g. '0,1,4')")
@@ -232,7 +234,9 @@ def run_cli(args):
         'export_telemetry': export_telemetry,
         'naming_mode': naming_mode,
         'image_pattern': image_pattern,
-        'mask_pattern': mask_pattern
+        'mask_pattern': mask_pattern,
+        'sky_masking_enabled': args.sky_mask,
+        'vegetation_masking_enabled': args.vegetation_mask,
     }
 
     jobs = [Job(file_path=f, settings=settings) for f in files_to_process]

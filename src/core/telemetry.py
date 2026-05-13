@@ -28,7 +28,6 @@ class TelemetryHandler:
         base_name = os.path.splitext(video_path)[0]
         gpx_path = f"{base_name}.gpx"
         
-        # DEBUG: Print what we are looking for
         logger.info(f"Looking for GPX file at: {gpx_path}")
         
         if os.path.exists(gpx_path):

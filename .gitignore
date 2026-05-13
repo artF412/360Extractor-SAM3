@@ -67,3 +67,6 @@ tests/verify_*.py
 # YOLO Model (auto-downloaded by ultralytics)
 yolov8n-seg.pt
 yolo26n-seg.pt
+
+# Personal dev notes (machine-specific paths)
+commands.md

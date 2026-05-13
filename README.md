@@ -9,13 +9,11 @@ High-performance desktop application and command-line tool for 360° video and i
 This project is a modified fork of 360Extractor by Nicolas Diolez:
 https://github.com/nicolasdiolez/360Extractor
 
-This fork adds a SAM3-based masking/removal pipeline for sky, trees,
-and selected objects.
+This fork adds a Segformer-b5 semantic masking pipeline for sky and vegetation,
+combined with YOLO-based operator removal for photogrammetry dataset cleanup.
 
 The original project is licensed under AGPL-3.0.
 This modified version is also distributed under AGPL-3.0.
-
-SAM3 is distributed under Meta's SAM License.
 
 ## Key Features
 
@@ -71,11 +69,8 @@ Modified fork maintained by **artF412**.
 This project is licensed under the **GNU Affero General Public License v3.0 (AGPL-3.0)**.
 Required by usage of YOLO26 (Ultralytics). See [LICENSE](LICENSE) for details.
 
-SAM3 is distributed separately under Meta's SAM License. Review the SAM3
-license terms before downloading, redistributing, or modifying SAM3 materials.
-
 ## Credits
 
 Original project: **Nicolas Diolez** - https://github.com/nicolasdiolez/360Extractor
 
-Special thanks to **Ultralytics** (YOLO26), **Meta** (SAM3), **The Qt Company** (PySide6), and **OpenCV**.
+Special thanks to **Ultralytics** (YOLO26), **NVIDIA** (Segformer-b5 / ADE20K), **The Qt Company** (PySide6), and **OpenCV**.

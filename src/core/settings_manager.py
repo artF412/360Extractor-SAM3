@@ -33,6 +33,8 @@ class SettingsManager:
         "interpolation_mode": "linear",
         "feather_mask": False,
         "naming_mode": "realityscan",
+        "sky_masking_enabled": False,
+        "vegetation_masking_enabled": False,
         "image_pattern": "{filename}_frame{frame}_{camera}",
         "mask_pattern": "{filename}_frame{frame}_{camera}_mask"
     }

@@ -446,7 +446,7 @@ class MainWindow(QMainWindow):
         format_row.addWidget(QLabel("Image Format"))
         format_row.addStretch()
         self.format_combo = QComboBox()
-        self.format_combo.addItems(["jpg", "png", "tiff"])
+        self.format_combo.addItems(["jpg", "png", "tiff", "exr"])
         self.format_combo.setFixedWidth(100)
         self.format_combo.currentTextChanged.connect(self.on_setting_changed)
         self.format_combo.installEventFilter(self.scroll_blocker)
@@ -619,7 +619,26 @@ class MainWindow(QMainWindow):
         ai_section.addLayout(custom_row)
         
         content_layout.addWidget(ai_section)
-        
+
+        # Sky Masking Section
+        sky_section = CollapsibleSection("Sky Masking")
+
+        self.sky_masking_toggle = ToggleSwitchWithDescription(
+            "Enable Sky Masking",
+            "Segformer-b5: masks sky for cleaner photogrammetry"
+        )
+        self.sky_masking_toggle.toggled.connect(self.on_setting_changed)
+        sky_section.addWidget(self.sky_masking_toggle)
+
+        self.vegetation_masking_toggle = ToggleSwitchWithDescription(
+            "Enable Vegetation Masking",
+            "Segformer-b5: masks trees (ADE20K class 4)"
+        )
+        self.vegetation_masking_toggle.toggled.connect(self.on_setting_changed)
+        sky_section.addWidget(self.vegetation_masking_toggle)
+
+        content_layout.addWidget(sky_section)
+
         # Blur Section
         blur_section = CollapsibleSection("Blur Detection")
         
@@ -834,7 +853,9 @@ class MainWindow(QMainWindow):
             'sharpening_strength': self.sharpen_slider.value(),
             'naming_mode': self.naming_mode_combo.currentData(),
             'image_pattern': self.image_pattern_input.text(),
-            'mask_pattern': self.mask_pattern_input.text()
+            'mask_pattern': self.mask_pattern_input.text(),
+            'sky_masking_enabled': self.sky_masking_toggle.isChecked(),
+            'vegetation_masking_enabled': self.vegetation_masking_toggle.isChecked()
         }
 
     def set_ui_from_settings(self, settings):
@@ -847,7 +868,8 @@ class MainWindow(QMainWindow):
             self.blur_threshold_spin, self.sharpen_slider,
             self.motion_threshold_spin, self.naming_mode_combo,
             self.image_pattern_input, self.mask_pattern_input,
-            self.lanczos_toggle, self.ai_feather_toggle
+            self.lanczos_toggle, self.ai_feather_toggle,
+            self.sky_masking_toggle, self.vegetation_masking_toggle
         ]
         for w in widgets:
             w.blockSignals(True)
@@ -901,6 +923,8 @@ class MainWindow(QMainWindow):
         # High Quality / Feathering
         self.lanczos_toggle.setChecked(settings.get('interpolation_mode', 'linear') == 'lanczos')
         self.ai_feather_toggle.setChecked(settings.get('feather_mask', False))
+        self.sky_masking_toggle.setChecked(settings.get('sky_masking_enabled', False))
+        self.vegetation_masking_toggle.setChecked(settings.get('vegetation_masking_enabled', False))
         
         naming_mode = settings.get('naming_mode', 'realityscan')
         idx = self.naming_mode_combo.findData(naming_mode)
